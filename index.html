@@ -2643,8 +2643,26 @@
       inkTimer = setTimeout(() => { inkActive = false; }, 3500);
     }
     $("btnOctoInk").onclick = () => { if (!octoVisible) $("btnOctoToggle").click(); else { triggerOctoInk(true); playToneCue(320, 140, 0.24, 0.2); } };
+        const OCTO_EYE_COLS = new Array("#2ee673", "#22d3ee", "#f59e0b", "#a855f7", "#ef4444");
+    let octoEyeIdx = 0, octoEyeFast = false;
+    setInterval(() => {
+      if (!octoVisible || wormsActive) return;
+      if (octoEyeFast || Math.random() < 0.25) {
+        octoEyeIdx = (octoEyeIdx + 1) % OCTO_EYE_COLS.length;
+        const c = octoAiMode ? "#f0abfc" : OCTO_EYE_COLS[octoEyeIdx];
+        if (octoEyeL) octoEyeL.setAttribute("fill", c);
+        if (octoEyeR) octoEyeR.setAttribute("fill", c);
+      }
+    }, 115);
+    setInterval(() => {
+      if (octoVisible && !wormsActive) {
+        octoEyeFast = true;
+        setTimeout(() => { octoEyeFast = false; }, 1600);
+      }
+    }, 6500);
+
     let tentaclePhase = 0, lastFrameTs = 0;
-        const ARM_BASES = new Array(53, 60, 68, 76, 84, 91);
+    const ARM_BASES = new Array(53, 60, 68, 76, 84, 91);
     const ARM_SPREAD = new Array(-16, -9, -3, 3, 9, 16);
     function animateOctoFrame(ts) {
       const dt = lastFrameTs ? Math.min(0.05, (ts - lastFrameTs) / 1000) : 0.016;
