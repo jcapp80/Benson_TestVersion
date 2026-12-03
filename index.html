@@ -2258,13 +2258,18 @@
             }, 1000);
           };
         }
-      } else {
-        for (const b of prim.querySelectorAll("button[data-gw2]")) {
+            } else {
+        const gw2Btns = prim.querySelectorAll("button[data-gw2]");
+        for (const b of gw2Btns) {
           b.onclick = () => {
+            for (const x of gw2Btns) x.classList.remove("gw-on");
+            b.classList.add("gw-on");
             activeGw2Key = b.getAttribute("data-gw2"); const m = GW2_INFO[activeGw2Key];
             const d = prim.querySelector("#gw2Desc"); if (d) d.textContent = m.txt;
             beatOn = true; applyFrequency(m.hz, true);
             $("bioAura").setAttribute("stroke", "#a855f7"); $("bioCore").setAttribute("stroke", "#22d3ee");
+            if ($("compBioAura")) $("compBioAura").setAttribute("stroke", "#a855f7");
+            if ($("compBioCore")) $("compBioCore").setAttribute("stroke", "#22d3ee");
             updateBioField("GW2: " + m.lbl);
           };
         }
