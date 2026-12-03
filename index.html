@@ -2755,18 +2755,61 @@
         }
       }, 3200);
     }, 18000);
+        function playOctoShatter() {
+      const shards = new Array(680, 510, 390, 270, 180);
+      shards.forEach((hz, i) => {
+        setTimeout(() => playToneCue(hz, hz * 0.45, 0.24, 0.14), i * 55);
+      });
+    }
+    let octoToggleTimer = null;
     $("btnOctoToggle").onclick = () => {
+      if (octoToggleTimer) { clearTimeout(octoToggleTimer); octoToggleTimer = null; }
       if (octoVisible) {
-        octoVisible = false; $("btnOctoToggle").textContent = "OCTOPUS: OFF";
-        $("btnOctoToggle").classList.remove("octo-on"); octoDock.style.display = "none";
+        octoVisible = false; octoBusy = true;
+        $("btnOctoToggle").textContent = "OCTOPUS: OFF";
+        $("btnOctoToggle").classList.remove("octo-on");
+        playOctoShatter();
+        octoSvg.style.animation = "none";
+        for (const part of octoParts) {
+          if (!part) continue;
+          const rx = Math.round((Math.random() - 0.5) * 650);
+          const ry = Math.round(-120 - Math.random() * 440);
+          const rot = Math.round((Math.random() - 0.5) * 720);
+          part.style.transform = "translate(" + rx + "px," + ry + "px) rotate(" + rot + "deg)";
+          part.style.opacity = "0";
+        }
+        octoToggleTimer = setTimeout(() => {
+          octoDock.style.display = "none"; octoBusy = false; syncOctoDance();
+        }, 1450);
       } else {
         octoVisible = true; wormsActive = false; octoBusy = false;
-        $("btnOctoToggle").textContent = "OCTOPUS: ON"; $("btnOctoToggle").classList.add("octo-on");
+        $("btnOctoToggle").textContent = "OCTOPUS: ON";
+        $("btnOctoToggle").classList.add("octo-on");
         octoDock.style.display = "block"; octoDock.classList.remove("cloaked");
-        for (const p of octoParts) { p.style.transform = ""; p.style.opacity = "1"; }
-        triggerOctoInk(true);
+        for (const part of octoParts) {
+          if (!part) continue;
+          part.style.transform = "translate(0px,0px) rotate(0deg)";
+          part.style.opacity = "1";
+        }
+        const rect = octoDock.getBoundingClientRect(), ring = $("octoPortalRing");
+        if (ring) {
+          ring.style.left = Math.round(rect.left + rect.width / 2 - 70) + "px";
+          ring.style.top = Math.round(rect.top + rect.height / 2 - 70) + "px";
+          ring.style.display = "block";
+        }
+        playToneCue(180, 760, 0.5, 0.22);
+        octoDock.style.transform = "scale(0.15)";
+        octoToggleTimer = setTimeout(() => {
+          octoDock.style.transform = "scale(1.14)";
+          playToneCue(520, 880, 0.24, 0.2);
+          octoToggleTimer = setTimeout(() => {
+            octoDock.style.transform = "scale(1)";
+            if (ring) ring.style.display = "none";
+            octoSvg.style.animation = "octoFloat 5.4s ease-in-out infinite alternate";
+            triggerOctoInk(true); syncOctoDance();
+          }, 420);
+        }, 160);
       }
-      syncOctoDance();
     };
     $("btnOctoSize").onclick = () => {
       if (!octoVisible || octoBusy || wormsActive) return;
