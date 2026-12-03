@@ -2630,7 +2630,8 @@
     }
     $("btnOctoInk").onclick = () => { if (!octoVisible) $("btnOctoToggle").click(); else { triggerOctoInk(true); playToneCue(320, 140, 0.24, 0.2); } };
     let tentaclePhase = 0, lastFrameTs = 0;
-    const ARM_BASES =, ARM_SPREAD = [-16, -9, -3, 3, 9, 16];
+        const ARM_BASES = new Array(53, 60, 68, 76, 84, 91);
+    const ARM_SPREAD = new Array(-16, -9, -3, 3, 9, 16);
     function animateOctoFrame(ts) {
       const dt = lastFrameTs ? Math.min(0.05, (ts - lastFrameTs) / 1000) : 0.016;
       lastFrameTs = ts;
