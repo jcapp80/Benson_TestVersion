@@ -3015,10 +3015,46 @@
       moveDogSmooth(10 + Math.random() * 72, nextY);
     }, 5200);
 
+        let dogToggleTimer = null;
     $("btnDogToggle").onclick = () => {
-      dogVisible = !dogVisible; $("btnDogToggle").textContent = dogVisible ? "WOOWOO: ON" : "WOOWOO: OFF";
-      dogDock.style.display = dogVisible ? "block" : "none";
-      if (dogVisible) setDogPose(0, 1, 0);
+      if (dogToggleTimer) { clearTimeout(dogToggleTimer); dogToggleTimer = null; }
+      if (dogVisible) {
+        dogVisible = false; dogBusy = true; dogMoving = false;
+        $("btnDogToggle").textContent = "WOOWOO: OFF";
+        $("btnDogToggle").classList.remove("fort-on");
+        showDogBubble("BYE! *POOF*", 900);
+        playToneCue(460, 190, 0.38, 0.22);
+        dogDock.style.transition = "transform 0.75s cubic-bezier(0.3, -0.3, 0.7, 1.4), opacity 0.75s ease";
+        dogDock.style.transform = "translateY(-45px) rotate(360deg) scale(0.05)";
+        dogDock.style.opacity = "0";
+        dogToggleTimer = setTimeout(() => {
+          dogDock.style.display = "none";
+          dogDock.style.transform = "";
+          dogDock.style.opacity = "1";
+          $("dogMuffin").style.display = "none";
+          $("dogHearts").style.display = "none";
+          dogBusy = false;
+        }, 780);
+      } else {
+        dogVisible = true; dogBusy = false; dogMoving = false; dogMood = "excited";
+        $("btnDogToggle").textContent = "WOOWOO: ON";
+        $("btnDogToggle").classList.add("fort-on");
+        dogDock.style.display = "block";
+        dogDock.style.opacity = "0";
+        dogDock.style.transform = "translateY(-70px) scale(0.25)";
+        setDogPose(0, 1, 0);
+        playWooBark("woooo");
+        requestAnimationFrame(() => {
+          dogDock.style.transition = "transform 0.55s cubic-bezier(0.2, 1.35, 0.4, 1), opacity 0.4s ease";
+          dogDock.style.opacity = "1";
+          dogDock.style.transform = "translateY(0px) scale(1)";
+        });
+        dogToggleTimer = setTimeout(() => {
+          dogDock.style.transform = "";
+          showDogBubble("WOOOO! I'M BACK!", 1500);
+          dogMood = "calm";
+        }, 600);
+      }
     };
     $("btnDogAiCtrl").onclick = () => {
       dogAiMode = !dogAiMode; $("btnDogAiCtrl").textContent = dogAiMode ? "AI CONTROL: ON" : "AI CONTROL: OFF";
