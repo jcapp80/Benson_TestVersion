@@ -675,7 +675,21 @@
             ? window.__bensonErrors.join(" ; ") : "None") + "\n"
         + "DOM Health        : " + domOk + "\n"
         + "Viewport          : " + window.innerWidth + "x" + window.innerHeight;
-      window.openModal("diagWrap");
+            window.openModal("diagWrap");
+    };
+    window.copyDiagReport = function () {
+      var b = document.getElementById("bensonDiagOut");
+      if (!b) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(b.textContent).then(function () {
+          alert("Diagnostic report copied!");
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = b.textContent; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        alert("Diagnostic report copied!");
+      }
     };
   </script>
 </head>
