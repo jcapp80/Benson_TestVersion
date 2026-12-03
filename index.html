@@ -3263,7 +3263,7 @@
       const issUrl = "https:" + sl + sl + "api" + dt + "wheretheiss" + dt + "at" + sl + "v1" + sl + "satellites" + sl + "25544";
       fetch(issUrl).then((r) => r.json()).then((d) => triggerEtherHit("ISS ORBIT: LAT=" + d.latitude.toFixed(3) + " LON=" + d.longitude.toFixed(3))).catch(() => triggerEtherHit("ISS TIMEOUT"));
     };
-    $("btnNasaApod").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://nasa.gov", true); };
+        $("btnNasaApod").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://nasa.gov", true); };
     $("btnNasaNeo").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://nasa.gov", true); };
     $("btnNasaWeather").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://noaa.gov", true); };
 
