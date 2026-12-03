@@ -2985,7 +2985,7 @@
       if (r < 0.14) { dogHappyDance(); return; }
       if (r < 0.24) { spawnDogRelief(); return; }
       if (r < 0.42) return;
-      const floors =;
+            const floors = new Array(4, 18, 34, 50);
       const nextY = dogAiMode ? (24 + Math.random() * 44) : floors[Math.floor(Math.random() * floors.length)];
       moveDogSmooth(10 + Math.random() * 72, nextY);
     }, 5200);
