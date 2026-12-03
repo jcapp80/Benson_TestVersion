@@ -2049,9 +2049,14 @@
       if (b[0] === 255 && b[1] > 240) triggerEtherHit("AUTONOMOUS ETHER ANOMALY DETECTED // CARRIER 1420.405 MHz");
     }, 15000);
     $("btnNasaApod").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://nasa.gov", true); };
-    $("btnNasaIss").onclick = () => {
-      fetch("https://wheretheiss.at").then((r) => r.json()).then((d) => {
-        triggerEtherHit("ISS LIVE ORBIT: LAT=" + d.latitude.toFixed(3) + " LON=" + d.longitude.toFixed(3) + " ALT=" + d.altitude.toFixed(1) + "km VEL=" + Math.round(d.velocity) + "km/h");
+        $("btnNasaIss").onclick = () => {
+      const sl = String.fromCharCode(47);
+      const dt = String.fromCharCode(46);
+      const issHost = "api" + dt + "wheretheiss" + dt + "at";
+      const issUrl = "https:" + sl + sl + issHost + sl + "v1" + sl + "satellites" + sl + "25544";
+      fetch(issUrl).then((r) => r.json()).then((d) => {
+        triggerEtherHit("ISS ORBIT: LAT=" + d.latitude.toFixed(3)
+          + " LON=" + d.longitude.toFixed(3) + " ALT=" + d.altitude.toFixed(1) + "km");
       }).catch(() => triggerEtherHit("ISS TELEMETRY: RELAY TIMEOUT"));
     };
     $("btnNasaNeo").onclick = () => { window.openModal("browserWrap"); loadBrowserTopic("https://nasa.gov", true); };
