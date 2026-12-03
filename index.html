@@ -2838,9 +2838,11 @@
         for (const d of whiteDust) { if (d) { d.classList.remove("crumble"); void d.getBoundingClientRect(); d.classList.add("crumble"); } }
         $("octoHead").style.opacity = "0";
       }, 2100);
-      setTimeout(() => {
+            setTimeout(() => {
         wormsActive = false; octoVisible = false; octoBusy = false; octoDock.style.display = "none";
-        $("octoHead").classList.remove("white-fade"); $("btnOctoToggle").textContent = "OCTOPUS: OFF";
+        $("octoHead").classList.remove("white-fade");
+        $("btnOctoToggle").textContent = "OCTOPUS: OFF";
+        $("btnOctoToggle").classList.remove("octo-on");
       }, 4200);
     };
     $("btnOctoWander").onclick = () => {
