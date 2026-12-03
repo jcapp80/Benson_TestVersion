@@ -1538,12 +1538,13 @@
     }
     $("btnDogCleanPoop").onclick = () => { document.querySelectorAll(".poop-spot,.pee-spot").forEach((n) => n.remove()); addLine("Benson", "All clean!"); };
     $("btnDogNoPoop").onclick = () => { noPoopMode = !noPoopMode; $("btnDogNoPoop").textContent = noPoopMode ? "NO POOP: ON" : "NO POOP: OFF"; if (noPoopMode) document.querySelectorAll(".poop-spot,.pee-spot").forEach((n) => n.remove()); };
-    setInterval(() => {
+        setInterval(() => {
       if (!dogVisible || dogBusy) return;
       if (Math.random() < 0.16) { dogHappyDance(); return; }
       if (Math.random() < 0.18) { spawnDogRelief(); return; }
-      const platforms =;
-      const nextY = dogAiMode ? (25 + Math.random() * 48) : platforms[Math.floor(Math.random() * platforms.length)];
+      const platforms = new Array(4, 18, 36, 54);
+      const idx = Math.floor(Math.random() * platforms.length);
+      const nextY = dogAiMode ? (25 + Math.random() * 48) : platforms[idx];
       leapDogTo(8 + Math.random() * 76, nextY);
     }, 3600);
     function triggerDogMuffin() {
