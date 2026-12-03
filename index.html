@@ -2854,7 +2854,7 @@
       octoDock.style.left = Math.round(10 + Math.random() * 75) + "vw";
       octoDock.style.bottom = Math.round(10 + Math.random() * 65) + "vh";
     }, 4500);
-    octoDock.onclick = () => {
+        octoDock.onclick = () => {
       if (octoBusy || !octoVisible || wormsActive) return;
       if (octoAiMode) { triggerOctoAiTurn(); return; }
       if (!inkActive) { triggerOctoInk(true); return; }
@@ -2863,38 +2863,6 @@
       octoBubble.style.display = "block"; playToneCue(160, 75, 0.2, 0.25); inkActive = false;
       setTimeout(() => { octoBubble.style.display = "none"; }, 2200);
     };
-    let tttBoard = Array(9).fill(""), tttActive = false;
-    function renderTtt() {
-      const box = $("tttOverlay"); box.innerHTML = "";
-      tttBoard.forEach((v, i) => {
-        const c = document.createElement("div"); c.className = "ttt-cell"; c.textContent = v;
-        c.onclick = () => humanTttMove(i); box.appendChild(c);
-      });
-    }
-    function checkTttWin(b, p) {
-      return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some((l) => l.every((i) => b[i] === p));
-    }
-    function endTtt(msg, won) {
-      tttActive = false; octoBubble.textContent = msg; octoBubble.style.display = "block";
-      if (won) { octoSvg.classList.add("dancing"); playToneCue(523, 1046, 0.6, 0.3); }
-      else playToneCue(380, 140, 0.65, 0.25);
-      setTimeout(() => { $("tttOverlay").classList.remove("open"); octoSvg.classList.remove("dancing"); octoBubble.style.display = "none"; }, 2400);
-    }
-    function octoTttMove() {
-      const open = tttBoard.map((v, i) => v === "" ? i : -1).filter((i) => i >= 0);
-      if (!open.length) return endTtt("DRAW!", false);
-      const pick = open.includes(4) ? 4 : open[Math.floor(Math.random() * open.length)];
-      tttBoard[pick] = "X"; renderTtt();
-      if (checkTttWin(tttBoard, "X")) return endTtt("OCTO WINS!", true);
-      if (tttBoard.every((v) => v !== "")) return endTtt("DRAW!", false);
-    }
-    function humanTttMove(i) {
-      if (!tttActive || tttBoard[i] !== "") return;
-      tttBoard[i] = "O"; renderTtt();
-      if (checkTttWin(tttBoard, "O")) return endTtt("YOU WIN! *SOBS*", false);
-      setTimeout(octoTttMove, 400);
-    }
-    $("btnOctoTtt").onclick = () => { tttBoard = Array(9).fill(""); tttActive = true; $("tttOverlay").classList.add("open"); octoTttMove(); };
 
     let dogVisible = true, dogBusy = false, dogAiMode = false, dogMood = "calm";
     let dogX = 56, dogY = 4, dogPhase = 0, dogFlip = 1, dogMoving = false, noPoopMode = false;
