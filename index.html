@@ -2359,10 +2359,12 @@
       $("qrngLog").textContent = "[" + new Date().toLocaleTimeString() + "] +" + n + " bits -> Z=" + qrngZScore + "\n" + $("qrngLog").textContent.slice(0, 800);
     }
     $("btnQrngBurst").onclick = () => sampleQrng(200);
-    $("btnQrngToggle").onclick = () => {
-      qrngOn = !qrngOn; $("btnQrngToggle").textContent = qrngOn ? "QRNG STREAM: ON" : "QRNG STREAM: OFF";
+        $("btnQrngToggle").onclick = () => {
+      qrngOn = !qrngOn;
+      $("btnQrngToggle").textContent = qrngOn ? "QRNG STREAM: ON" : "QRNG STREAM: OFF";
+      $("btnQrngToggle").classList.toggle("active", qrngOn);
+      if (qrngTimer) { clearInterval(qrngTimer); qrngTimer = null; }
       if (qrngOn) { sampleQrng(128); qrngTimer = setInterval(() => sampleQrng(128), 1200); }
-      else if (qrngTimer) clearInterval(qrngTimer);
     };
     let tipSpecialOn = false, alertAudioOn = true, lastTipSpeech = "";
     $("btnService").onclick = () => $("serviceOverlay").classList.add("open");
