@@ -3117,8 +3117,9 @@
       dogDock.classList.toggle("ai-gold", dogAiMode);
       $("dogWings").style.display = dogAiMode ? "block" : "none";
       if (dogAiTimer) { clearInterval(dogAiTimer); dogAiTimer = null; }
-      if (dogAiMode) {
+            if (dogAiMode) {
         if (!dogVisible) $("btnDogToggle").click();
+        if (!voiceOn) $("btnVoice").click();
         playWooBark("woooo");
         triggerDogAiTurn();
         dogAiTimer = setInterval(triggerDogAiTurn, 15000);
