@@ -3141,9 +3141,8 @@
     };
     dogDock.onclick = () => { if (!dogBusy) { dogMood = "excited"; showDogBubble("WOOOO! BARK!", 1300); playWooBark("woooo"); setTimeout(() => { dogMood = "calm"; }, 1400); } };
     let boneTargeting = false;
-    $("btnDogBone").onclick = () => {
+        $("btnDogBone").onclick = () => {
       if (!dogVisible) $("btnDogToggle").click();
-        if (!voiceOn) $("btnVoice").click();
       boneTargeting = true;
       addLine("Benson", "Tap anywhere on screen to throw WooWoo's bone!");
     };
