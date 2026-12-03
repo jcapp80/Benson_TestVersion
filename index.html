@@ -3076,10 +3076,46 @@
         }, 600);
       }
     };
+        let dogAiTimer = null;
+    const WOO_AI_LINES = new Array(
+      "Woooo! Even a goldendoodle senses when the quantum field shifts to 7.5 Hz!",
+      "I chased my tail across four dimensions and caught a thought made of starlight.",
+      "Patience, human—sometimes the best answer is a warm muffin and a quiet mind.",
+      "Floating above the terminal makes every button look like a chew toy!"
+    );
+    async function triggerDogAiTurn() {
+      if (!dogAiMode || !dogVisible || dogBusy) return;
+      moveDogSmooth(14 + Math.random() * 68, 28 + Math.random() * 42);
+      let line = WOO_AI_LINES[Math.floor(Math.random() * WOO_AI_LINES.length)];
+      if (hasActiveAiKey()) {
+        try {
+          const res = await callSmartAi(
+            "You are WooWoo, a playful winged white goldendoodle AI inside BENSON. Speak 1 short cheerful, whimsical sentence. No emojis.",
+            [{ role: "user", content: "Say something cute while flying over the terminal." }]
+          );
+          if (res && res.text) line = res.text;
+        } catch (e) {}
+      }
+      if (!dogAiMode) return;
+      showDogBubble("WOOOO! *SPEAKS*", 2000);
+      addLine("WooWoo", line, true);
+      speakText(line, false, null, "sprite");
+    }
     $("btnDogAiCtrl").onclick = () => {
-      dogAiMode = !dogAiMode; $("btnDogAiCtrl").textContent = dogAiMode ? "AI CONTROL: ON" : "AI CONTROL: OFF";
-      dogDock.classList.toggle("ai-gold", dogAiMode); $("dogWings").style.display = dogAiMode ? "block" : "none";
-      if (dogAiMode) { playWooBark("woooo"); moveDogSmooth(46, 52); }
+      dogAiMode = !dogAiMode;
+      $("btnDogAiCtrl").textContent = dogAiMode ? "AI CONTROL: ON" : "AI CONTROL: OFF";
+      $("btnDogAiCtrl").classList.toggle("fort-on", dogAiMode);
+      dogDock.classList.toggle("ai-gold", dogAiMode);
+      $("dogWings").style.display = dogAiMode ? "block" : "none";
+      if (dogAiTimer) { clearInterval(dogAiTimer); dogAiTimer = null; }
+      if (dogAiMode) {
+        if (!dogVisible) $("btnDogToggle").click();
+        playWooBark("woooo");
+        triggerDogAiTurn();
+        dogAiTimer = setInterval(triggerDogAiTurn, 15000);
+      } else {
+        moveDogSmooth(dogX, 4);
+      }
     };
     dogDock.onclick = () => { if (!dogBusy) { dogMood = "excited"; showDogBubble("WOOOO! BARK!", 1300); playWooBark("woooo"); setTimeout(() => { dogMood = "calm"; }, 1400); } };
     let boneTargeting = false;
