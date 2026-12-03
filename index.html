@@ -2745,8 +2745,9 @@
       if (octoAiTimer) { clearInterval(octoAiTimer); octoAiTimer = null; }
       stopOctoMouthAnim();
       octoBubble.style.display = "none";
-      if (octoAiMode) {
+            if (octoAiMode) {
         if (!octoVisible) $("btnOctoToggle").click();
+        if (!voiceOn) $("btnVoice").click();
         octoWanderOn = false; $("btnOctoWander").textContent = "WANDER: OFF";
         octoDock.classList.remove("cloaked");
         octoDock.classList.add("ai-purple");
