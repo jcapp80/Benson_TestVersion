@@ -2196,26 +2196,74 @@
     $("btnWingNano").onclick = () => $("btnNano").click();
 
     let browserHistory = new Array();
-    function loadBrowserTopic(raw, push) {
+        function loadBrowserTopic(raw, push) {
       let q = raw.trim();
       if (!q) return;
-      if (!q.includes(" ") && q.includes(".") && !q.startsWith("http")) {
-        q = "https://" + q;
+      const sl = String.fromCharCode(47);
+      const dt = String.fromCharCode(46);
+      if (!q.includes(" ") && q.includes(dt) && !q.startsWith("http")) {
+        q = "https:" + sl + sl + q;
       }
       if (push) browserHistory.push(q);
       $("browserQuery").value = q;
       $("browserOutput").textContent = "DIALING: " + q + "...";
       if (q.startsWith("http")) {
-        fetch("https://jina.ai" + q)
+        fetch("https:" + sl + sl + "r" + dt + "jina" + dt + "ai" + sl + q)
           .then((r) => r.text())
           .then((t) => { $("browserOutput").textContent = stripEmojis(t).slice(0, 4200); })
-          .catch(() => { $("browserOutput").textContent = "HOST BLOCKED // Try nasa.gov"; });
+          .catch(() => { $("browserOutput").textContent = "HOST BLOCKED"; });
         return;
       }
-      fetch("https://wikipedia.org" + encodeURIComponent(q))
+      const wpHost = "en" + dt + "wikipedia" + dt + "org";
+      const wpUrl = "https:" + sl + sl + wpHost + sl + "api" + sl + "rest_v1"
+        + sl + "page" + sl + "summary" + sl + encodeURIComponent(q);
+      fetch(wpUrl)
         .then((r) => r.json())
         .then((s) => { $("browserOutput").textContent = stripEmojis((s && s.extract) || "No text."); })
         .catch(() => { $("browserOutput").textContent = "UNREACHABLE."; });
+    }
+    async function callGroqDirect(sys, msgs, key) {
+      const sl = String.fromCharCode(47);
+      const dt = String.fromCharCode(46);
+      const ep = "https:" + sl + sl + "api" + dt + "groq" + dt + "com"
+        + sl + "openai" + sl + "v1" + sl + "chat" + sl + "completions";
+      const r = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+        body: JSON.stringify({
+          model: "openai/gpt-oss-120b",
+          messages: new Array({ role: "system", content: sys }).concat(msgs)
+        })
+      });
+      const d = await r.json();
+      if (d.error) throw new Error(d.error.message);
+      const ch = d.choices && d.choices.length ? d.choices.shift() : null;
+      const txt = ch && ch.message ? ch.message.content : "";
+      return { text: stripEmojis(txt || ""), engine: "GROQ" };
+    }
+    async function callGeminiDirect(sys, msgs, key) {
+      const sl = String.fromCharCode(47);
+      const dt = String.fromCharCode(46);
+      const gHost = "generativelanguage" + dt + "googleapis" + dt + "com";
+      const ep = "https:" + sl + sl + gHost + sl + "v1beta" + sl + "models"
+        + sl + "gemini-2.5-flash:generateContent";
+      const r = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          system_instruction: { parts: new Array({ text: sys }) },
+          contents: msgs.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: new Array({ text: m.content })
+          }))
+        })
+      });
+      const d = await r.json();
+      if (d.error) throw new Error(d.error.message);
+      const cand = d.candidates && d.candidates.length ? d.candidates.shift() : null;
+      const pts = cand && cand.content && cand.content.parts ? cand.content.parts : null;
+      const part = pts && pts.length ? pts.shift() : null;
+      return { text: stripEmojis((part && part.text) || ""), engine: "GEMINI" };
     }
     $("btnBrowser").onclick = () => window.openModal("browserWrap");
     $("btnBrowserGo").onclick = () => loadBrowserTopic($("browserQuery").value, true);
