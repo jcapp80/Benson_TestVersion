@@ -1600,10 +1600,12 @@
     let levVocalOn = false;
     $("btnLevitate").onclick = () => $("levitateOverlay").classList.add("open");
     $("btnLevClose").onclick = () => $("levitateOverlay").classList.remove("open");
-    for (const b of document.querySelectorAll("button[data-levpreset]")) {
+        for (const b of document.querySelectorAll("button[data-levpreset]")) {
       b.onclick = () => {
         const p = b.getAttribute("data-levpreset");
-        const cfg = p === "coral" ? [118, 432] : p === "hutchison" ? [74, 852] :;
+        const cfg = p === "coral" ? new Array(118, 432)
+          : p === "hutchison" ? new Array(74, 852)
+          : new Array(110, 432);
         $("levBaseHz").value = cfg[0];
         $("levBaseVal").textContent = cfg[0] + " Hz";
         $("levHarmHz").value = cfg[1];
