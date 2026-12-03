@@ -3143,6 +3143,7 @@
     let boneTargeting = false;
     $("btnDogBone").onclick = () => {
       if (!dogVisible) $("btnDogToggle").click();
+        if (!voiceOn) $("btnVoice").click();
       boneTargeting = true;
       addLine("Benson", "Tap anywhere on screen to throw WooWoo's bone!");
     };
