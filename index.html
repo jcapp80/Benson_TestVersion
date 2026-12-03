@@ -2034,6 +2034,21 @@
       }
       fractalT += 0.025; fractalAnim = requestAnimationFrame(drawFractalLoop);
     }
+        function startFractalSequencer() {
+      if (musicTimer) clearInterval(musicTimer);
+      let st = 0;
+      musicTimer = setInterval(() => {
+        if (!musicCtx || !mixState.frac) return;
+        const sc = FRACTAL_SCALES[$("musicScale").value] || FRACTAL_SCALES.abyssal;
+        const now = musicCtx.currentTime, o = musicCtx.createOscillator(), g = musicCtx.createGain();
+        o.type = "triangle"; o.frequency.value = sc[st % sc.length];
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(getChanGain("volFrac", "frac") * 0.08 + 0.002, now + 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+        o.connect(g); g.connect(musicCtx.destination); o.start(now); o.stop(now + 1.85); st += 2;
+      }, parseInt($("musicTempo").value, 10) || 950);
+    }
+    $("musicTempo").onchange = () => { if (musicOn && musicCtx) startFractalSequencer(); };
     $("btnMusic").onclick = () => {
       musicOn = !musicOn;
       $("lblMusic").textContent = musicOn ? "FRACTAL MUSIC: ON" : "FRACTAL MUSIC: OFF";
@@ -2042,19 +2057,10 @@
       syncOctoDance(); updateBioField();
       if (musicOn) {
         const AC = window.AudioContext || window.webkitAudioContext; musicCtx = new AC();
-        const sc = FRACTAL_SCALES[$("musicScale").value] || FRACTAL_SCALES.abyssal; let st = 0;
-        musicTimer = setInterval(() => {
-          if (!musicCtx || !mixState.frac) return;
-          const now = musicCtx.currentTime, o = musicCtx.createOscillator(), g = musicCtx.createGain();
-          o.type = "triangle"; o.frequency.value = sc[st % sc.length];
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.exponentialRampToValueAtTime(getChanGain("volFrac", "frac") * 0.08 + 0.002, now + 0.3);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
-          o.connect(g); g.connect(musicCtx.destination); o.start(now); o.stop(now + 1.85); st += 2;
-        }, parseInt($("musicTempo").value, 10) || 950);
+        startFractalSequencer();
         drawFractalLoop();
       } else {
-        if (musicTimer) clearInterval(musicTimer);
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
         if (fractalAnim) cancelAnimationFrame(fractalAnim);
         if (musicCtx) { try { musicCtx.close(); } catch (e) {} musicCtx = null; }
       }
