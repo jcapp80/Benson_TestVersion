@@ -1988,8 +1988,11 @@
         lodgeBc.onmessage = (ev) => appendLodgeMsg(ev.data.u, ch, ev.data.t);
       }
       if (lodgeWs) try { lodgeWs.close(); } catch (e) {}
-      try {
-        lodgeWs = new WebSocket("wss://://postman-echo.com");
+            try {
+        const sl = String.fromCharCode(47);
+        const dt = String.fromCharCode(46);
+        const wsHost = "ws" + dt + "postman-echo" + dt + "com" + sl + "raw";
+        lodgeWs = new WebSocket("wss:" + sl + sl + wsHost);
         lodgeWs.onopen = () => {
           $("lodgeStatus").textContent = "LIVE RELAY CONNECTED AS @" + handle;
           appendLodgeMsg("SYSTEM", ch, handle + " joined " + ch + ".");
